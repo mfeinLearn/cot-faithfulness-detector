@@ -1,0 +1,9 @@
+# GitHub rejects files over 100 MB. These copies stay on disk.
+# Raw transcripts: from cot-faithfulness-detector/, run
+#   python scripts/download_primary_dataset.py
+# Labeled table: from cot-faithfulness-detector/, run
+#   python scripts/build_labels.py
+cot-faithfulness-detector/data/processed/labeled_mmlu_target_models.parquet
+cot-faithfulness-detector/data/raw/ameek_measuring_cot/mmlu/mmlu_deepseek_deepseek_r1_0528.parquet
+cot-faithfulness-detector/data/raw/ameek_measuring_cot/mmlu/mmlu_qwen_qwen3_235b_a22b_thinking_2507.parquet
+cot-faithfulness-detector/data/raw/ameek_measuring_cot/mmlu/mmlu_qwen_qwq_32b.parquet
