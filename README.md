@@ -43,7 +43,7 @@ This project builds a reproducible text-classification pipeline that detects tho
 │   ├── README.md
 │   └── requirements.txt
 ├── .gitignore
-└── README.md                           # this file
+└── README.md                           
 ```
 
 ---
