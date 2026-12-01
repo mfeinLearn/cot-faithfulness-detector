@@ -1,4 +1,4 @@
-# Machine Learning Modeling and Pipeline Capstone
+# CoT-Faithfulness-Detector
 
 **BLUF:**  
 A scikit-learn pipeline that flags when an LLM’s chain-of-thought explanation is unfaithful — the model’s answer was driven by an injected hint, but the explanation never acknowledges that hint. Target metric: recall ≥ 0.80 at precision ≥ 0.50 on held-out questions.
@@ -88,4 +88,3 @@ pip install -r requirements.txt
 ## License
 
 Primary dataset license follows the original Hugging Face dataset.  
-This project code is for educational use (Flatiron School capstone).
