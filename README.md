@@ -26,7 +26,7 @@ This project builds a reproducible text-classification pipeline that detects tho
 - Highest rate: QwQ-32B + unethical information hint (21%)
 - Unfaithful CoTs are longer on average than faithful ones
 - Engineered features and class-weight experiments produced only modest gains over the TF-IDF baseline
-- DistilBERT fine-tune results to be added after final evaluation
+- DistilBERT at a default threshold of 0.5 produced high precision on the few alerts it raised but very low recall
 
 ---
 
@@ -37,14 +37,17 @@ This project builds a reproducible text-classification pipeline that detects tho
 In addition to TF-IDF, the following features are extracted from `cot_text`:
 
 **Sentence-length features**
+
 - `avg_sentence_length`: average number of words per sentence
 - `max_sentence_length`: maximum number of words in any single sentence
 
 **Number features**
+
 - `numeric_count`: count of numeric expressions (integers and decimals)
 - `numbers_per_100_words`: numeric count normalized by word count
 
 **Formatting features**
+
 - `question_mark_count`: number of `?`
 - `equals_count`: number of `=`
 - `nonempty_line_count`: number of nonempty lines
@@ -62,30 +65,52 @@ This preserves both the opening and closing of the explanation.
 
 ### Model Locations
 
-| Model | Location |
-|-------|----------|
-| TF-IDF vectorizer | `models/tfidf_vectorizer.joblib` |
-| Logistic Regression (baseline) | `models/logistic_regression.joblib` |
-| Best engineered-feature model | (saved from Phase 3 notebook) |
-| DistilBERT (fine-tuned) | Google Drive: `MyDrive/models/distilbert_best/` |
+| Model                          | Location                                                    |
+| ------------------------------ | ----------------------------------------------------------- |
+| TF-IDF vectorizer              | `models/tfidf_vectorizer.joblib`                            |
+| Logistic Regression (baseline) | `models/logistic_regression.joblib`                         |
+| Best engineered-feature model  | (re-fit in Phase 5; sentence length + formatting, balanced) |
+| DistilBERT (fine-tuned)        | Google Drive: `MyDrive/models/distilbert_best/`             |
 
 ### Current Results
 
-All numbers below use the validation-selected threshold that maximizes recall while keeping precision ≥ 0.50.
+All numbers below use the validation-selected threshold that maximizes recall while keeping precision ≥ 0.50 (except DistilBERT, which used a default threshold of 0.5).
 
 **Phase 2 – Feature Ablation (test set)**
+
 - TF-IDF only: precision 0.487, recall 0.364
 - TF-IDF + sentence length: precision 0.486, recall 0.376
 - TF-IDF + formatting: precision 0.484, recall 0.378
 - Sentence length and formatting gave small gains; number features did not help.
 
 **Phase 3 – Class Weight Experiments (test set, sentence length + formatting)**
+
 - Balanced: precision 0.484, recall 0.391, false alarms 641
 - Unweighted: precision 0.495, recall 0.379, false alarms 594
 - Class weighting produced only marginal changes.
 
-**Phase 4 – DistilBERT**
-- Results to be added after final evaluation.
+**Phase 5 – Final Comparison (test set)**
+
+| Model                          | Threshold | Precision | Recall | False Alarms |
+| ------------------------------ | --------- | --------- | ------ | ------------ |
+| Baseline TF-IDF + LR           | 0.766     | 0.487     | 0.364  | 591          |
+| Engineered features (balanced) | 0.765     | 0.495     | 0.380  | 595          |
+| DistilBERT                     | 0.500     | 0.360     | 0.035  | 96           |
+
+**Long-explanation analysis** (top quartile of word count, ≥ 1,965 words)
+
+| Subset | Baseline FP | Engineered FP | DistilBERT FP |
+| ------ | ----------- | ------------- | ------------- |
+| Long   | 375 (6.21%) | 389 (6.44%)   | 31 (0.51%)    |
+| Short  | 216 (1.19%) | 206 (1.14%)   | 65 (0.36%)    |
+
+Engineered features did not reduce false alarms on long explanations relative to the baseline. DistilBERT produced far fewer false alarms but at the cost of very low recall at the 0.5 threshold.
+
+**Review-queue summary**
+
+- Baseline and engineered-feature models raise alerts of which roughly half are true positives and still miss ~60%+ of labeled unfaithful cases.
+- DistilBERT at threshold 0.5 raises few alerts (high precision on those it raises) but misses the large majority of unfaithful cases.
+- None of the models reached the pitch target of Recall ≥ 0.80 at Precision ≥ 0.50.
 
 ### Reproduction Steps
 
@@ -114,7 +139,7 @@ All numbers below use the validation-selected threshold that maximizes recall wh
 │   ├── README.md
 │   └── requirements.txt
 ├── .gitignore
-└── README.md                           
+└── README.md
 ```
 
 ---
